@@ -40,33 +40,34 @@ from typing import List, Optional, Tuple
 
 CANVAS_W: int = 620
 CANVAS_H: int = 620
-GRID_PX: int  = 50          # pixels per 1 world unit
+GRID_PX: int = 50  # pixels per 1 world unit
 ORIGIN_CX: int = CANVAS_W // 2
 ORIGIN_CY: int = CANVAS_H // 2
-SNAP_R_NODE: int = 13       # pixel radius to snap to existing nodes
-SNAP_R_GRID: int = 14       # pixel radius to snap to grid intersections
+SNAP_R_NODE: int = 13  # pixel radius to snap to existing nodes
+SNAP_R_GRID: int = 14  # pixel radius to snap to grid intersections
 
 # ─── Colour Palette (Catppuccin Mocha) ────────────────────────────────────────
 
 C = {
-    "bg":        "#1e1e2e",
-    "surface":   "#181825",
-    "overlay":   "#313244",
-    "muted":     "#6c7086",
-    "subtext":   "#a6adc8",
-    "text":      "#cdd6f4",
-    "blue":      "#89b4fa",
-    "teal":      "#94e2d5",
-    "green":     "#a6e3a1",
-    "yellow":    "#f9e2af",
-    "red":       "#f38ba8",
-    "purple":    "#cba6f7",
-    "sky":       "#89dceb",
-    "grid":      "#2a2a3e",
+    "bg": "#1e1e2e",
+    "surface": "#181825",
+    "overlay": "#313244",
+    "muted": "#6c7086",
+    "subtext": "#a6adc8",
+    "text": "#cdd6f4",
+    "blue": "#89b4fa",
+    "teal": "#94e2d5",
+    "green": "#a6e3a1",
+    "yellow": "#f9e2af",
+    "red": "#f38ba8",
+    "purple": "#cba6f7",
+    "sky": "#89dceb",
+    "grid": "#2a2a3e",
     "grid_axis": "#585b70",
 }
 
 # ─── Coordinate Transforms ────────────────────────────────────────────────────
+
 
 def w2c(x: float, y: float) -> Tuple[float, float]:
     """World (x right, y up)  →  canvas pixels (cx right, cy down)."""
@@ -79,6 +80,7 @@ def c2w(cx: float, cy: float) -> Tuple[float, float]:
 
 
 # ─── Data Model ───────────────────────────────────────────────────────────────
+
 
 @dataclass
 class Node:
@@ -115,19 +117,20 @@ class Segment:
 
 # ─── Cross-Section Properties ─────────────────────────────────────────────────
 
+
 @dataclass
 class SectionProps:
-    A: float       = 0.0
-    xbar: float    = 0.0
-    ybar: float    = 0.0
-    Ixx: float     = 0.0   # ∫ y² dA  (centroidal)
-    Iyy: float     = 0.0   # ∫ x² dA  (centroidal)
-    Ixy: float     = 0.0   # ∫ xy dA  (centroidal)
-    Izz: float     = 0.0   # Ixx + Iyy
-    I1: float      = 0.0   # major principal moment
-    I2: float      = 0.0   # minor principal moment
-    theta_p: float = 0.0   # principal axis angle (degrees)
-    J: float       = 0.0   # open-section torsional constant
+    A: float = 0.0
+    xbar: float = 0.0
+    ybar: float = 0.0
+    Ixx: float = 0.0  # ∫ y² dA  (centroidal)
+    Iyy: float = 0.0  # ∫ x² dA  (centroidal)
+    Ixy: float = 0.0  # ∫ xy dA  (centroidal)
+    Izz: float = 0.0  # Ixx + Iyy
+    I1: float = 0.0  # major principal moment
+    I2: float = 0.0  # minor principal moment
+    theta_p: float = 0.0  # principal axis angle (degrees)
+    J: float = 0.0  # open-section torsional constant
     seg_Qx: List[float] = field(default_factory=list)  # Qx per segment
     seg_Qy: List[float] = field(default_factory=list)  # Qy per segment
 
@@ -164,10 +167,10 @@ def compute(segments: List[Segment]) -> SectionProps:
     for s in segments:
         x1, y1 = s.n1.x, s.n1.y
         x2, y2 = s.n2.x, s.n2.y
-        t, L   = s.thickness, s.length
-        Ixx_o += t * L * (y1*y1 + y1*y2 + y2*y2) / 3.0
-        Iyy_o += t * L * (x1*x1 + x1*x2 + x2*x2) / 3.0
-        Ixy_o += t * L * (2*x1*y1 + x2*y1 + x1*y2 + 2*x2*y2) / 6.0
+        t, L = s.thickness, s.length
+        Ixx_o += t * L * (y1 * y1 + y1 * y2 + y2 * y2) / 3.0
+        Iyy_o += t * L * (x1 * x1 + x1 * x2 + x2 * x2) / 3.0
+        Ixy_o += t * L * (2 * x1 * y1 + x2 * y1 + x1 * y2 + 2 * x2 * y2) / 6.0
 
     # --- Parallel-axis theorem → centroidal axes ---
     p.Ixx = Ixx_o - A * p.ybar * p.ybar
@@ -177,7 +180,7 @@ def compute(segments: List[Segment]) -> SectionProps:
 
     # --- Principal moments of inertia ---
     avg = (p.Ixx + p.Iyy) / 2.0
-    R   = math.sqrt(((p.Ixx - p.Iyy) / 2.0)**2 + p.Ixy**2)
+    R = math.sqrt(((p.Ixx - p.Iyy) / 2.0) ** 2 + p.Ixy**2)
     p.I1 = avg + R
     p.I2 = avg - R
     if abs(p.Ixx - p.Iyy) < 1e-14 and abs(p.Ixy) < 1e-14:
@@ -198,6 +201,7 @@ def compute(segments: List[Segment]) -> SectionProps:
 
 # ─── Application ──────────────────────────────────────────────────────────────
 
+
 class App(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
@@ -206,27 +210,27 @@ class App(tk.Tk):
         self.resizable(True, True)
 
         # Model state
-        self.nodes:    List[Node]    = []
+        self.nodes: List[Node] = []
         self.segments: List[Segment] = []
 
         # Interaction state
-        self.pending:      Optional[Node] = None  # first node of in-progress segment
-        self._dot_id:      Optional[int]  = None  # canvas item for pending dot
-        self._preview_id:  Optional[int]  = None  # dashed preview line
+        self.pending: Optional[Node] = None  # first node of in-progress segment
+        self._dot_id: Optional[int] = None  # canvas item for pending dot
+        self._preview_id: Optional[int] = None  # dashed preview line
 
         # Overlay items drawn after Compute
         self._overlay_ids: List[int] = []
         self.props: Optional[SectionProps] = None
 
         # View state (zoom / pan)
-        self.grid_px:   float = float(GRID_PX)   # pixels per world unit
+        self.grid_px: float = float(GRID_PX)  # pixels per world unit
         self.origin_cx: float = float(CANVAS_W // 2)  # canvas x of world origin
         self.origin_cy: float = float(CANVAS_H // 2)  # canvas y of world origin
         self._pan_last: Optional[Tuple[float, float]] = None  # last pan drag pos
 
         # UI variables
         self._snap_grid = tk.BooleanVar(value=True)
-        self._def_t     = tk.StringVar(value="1.0")
+        self._def_t = tk.StringVar(value="1.0")
 
         self._build_ui()
         self._draw_grid()
@@ -242,30 +246,44 @@ class App(tk.Tk):
         left = tk.Frame(self, bg=C["bg"])
         left.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=8, pady=8)
 
-        tk.Label(left, text="Cross-Section Canvas",
-                 bg=C["bg"], fg=C["text"],
-                 font=("Segoe UI", 11, "bold")).pack(anchor="w")
+        tk.Label(
+            left,
+            text="Cross-Section Canvas",
+            bg=C["bg"],
+            fg=C["text"],
+            font=("Segoe UI", 11, "bold"),
+        ).pack(anchor="w")
 
         self.canvas = tk.Canvas(
-            left, width=CANVAS_W, height=CANVAS_H,
-            bg=C["surface"], highlightthickness=1,
-            highlightbackground=C["overlay"])
+            left,
+            width=CANVAS_W,
+            height=CANVAS_H,
+            bg=C["surface"],
+            highlightthickness=1,
+            highlightbackground=C["overlay"],
+        )
         self.canvas.pack()
-        self.canvas.bind("<Button-1>",  self._on_click)
-        self.canvas.bind("<Motion>",    self._on_motion)
+        self.canvas.bind("<Button-1>", self._on_click)
+        self.canvas.bind("<Motion>", self._on_motion)
         # Zoom: scroll wheel (Windows/macOS) and X11 buttons 4/5
         self.canvas.bind("<MouseWheel>", self._on_scroll)
-        self.canvas.bind("<Button-4>",   self._on_scroll)
-        self.canvas.bind("<Button-5>",   self._on_scroll)
+        self.canvas.bind("<Button-4>", self._on_scroll)
+        self.canvas.bind("<Button-5>", self._on_scroll)
         # Pan: middle mouse button drag
-        self.canvas.bind("<Button-2>",   self._on_pan_start)
-        self.canvas.bind("<B2-Motion>",  self._on_pan_drag)
+        self.canvas.bind("<Button-2>", self._on_pan_start)
+        self.canvas.bind("<B2-Motion>", self._on_pan_drag)
 
         self.status_var = tk.StringVar(
-            value="Click canvas to place first point  |  Esc: cancel")
-        tk.Label(left, textvariable=self.status_var,
-                 bg=C["bg"], fg=C["subtext"],
-                 font=("Segoe UI", 9), anchor="w").pack(fill=tk.X, pady=(3, 0))
+            value="Click canvas to place first point  |  Esc: cancel"
+        )
+        tk.Label(
+            left,
+            textvariable=self.status_var,
+            bg=C["bg"],
+            fg=C["subtext"],
+            font=("Segoe UI", 9),
+            anchor="w",
+        ).pack(fill=tk.X, pady=(3, 0))
 
         # ── Right column: controls + table + results ───────────────────────
         right = tk.Frame(self, bg=C["bg"], width=430)
@@ -282,11 +300,16 @@ class App(tk.Tk):
 
         # Primary action
         tk.Button(
-            frame, text="⚡  Compute Properties",
-            bg=C["blue"], fg=C["surface"],
-            activebackground=C["teal"], activeforeground=C["surface"],
-            relief=tk.FLAT, font=("Segoe UI", 10, "bold"),
-            pady=6, cursor="hand2",
+            frame,
+            text="⚡  Compute Properties",
+            bg=C["blue"],
+            fg=C["surface"],
+            activebackground=C["teal"],
+            activeforeground=C["surface"],
+            relief=tk.FLAT,
+            font=("Segoe UI", 10, "bold"),
+            pady=6,
+            cursor="hand2",
             command=self._compute,
         ).pack(fill=tk.X, pady=(0, 4))
 
@@ -294,75 +317,103 @@ class App(tk.Tk):
         row = tk.Frame(frame, bg=C["bg"])
         row.pack(fill=tk.X)
         btn_cfg = dict(
-            relief=tk.FLAT, font=("Segoe UI", 9),
-            pady=4, cursor="hand2",
-            bg=C["overlay"], fg=C["text"],
+            relief=tk.FLAT,
+            font=("Segoe UI", 9),
+            pady=4,
+            cursor="hand2",
+            bg=C["overlay"],
+            fg=C["text"],
             activebackground=C["grid_axis"],
             activeforeground=C["text"],
         )
         for text, cmd in [
-            ("✕  Cancel (Esc)",   self._cancel),
-            ("⌫  Del Last",       self._delete_last),
-            ("⊘  Clear All",      self._clear_all),
+            ("✕  Cancel (Esc)", self._cancel),
+            ("⌫  Del Last", self._delete_last),
+            ("⊘  Clear All", self._clear_all),
         ]:
             tk.Button(row, text=text, command=cmd, **btn_cfg).pack(
-                side=tk.LEFT, expand=True, fill=tk.X, padx=2)
+                side=tk.LEFT, expand=True, fill=tk.X, padx=2
+            )
 
         # Options row
         opts = tk.Frame(frame, bg=C["bg"])
         opts.pack(fill=tk.X, pady=(6, 0))
         tk.Checkbutton(
-            opts, text="Snap to grid",
+            opts,
+            text="Snap to grid",
             variable=self._snap_grid,
-            bg=C["bg"], fg=C["subtext"],
+            bg=C["bg"],
+            fg=C["subtext"],
             selectcolor=C["surface"],
-            activebackground=C["bg"], activeforeground=C["text"],
+            activebackground=C["bg"],
+            activeforeground=C["text"],
             font=("Segoe UI", 9),
         ).pack(side=tk.LEFT)
-        tk.Label(opts, text="  Default t:",
-                 bg=C["bg"], fg=C["subtext"],
-                 font=("Segoe UI", 9)).pack(side=tk.LEFT)
+        tk.Label(
+            opts, text="  Default t:", bg=C["bg"], fg=C["subtext"], font=("Segoe UI", 9)
+        ).pack(side=tk.LEFT)
         tk.Entry(
-            opts, textvariable=self._def_t, width=7,
-            bg=C["overlay"], fg=C["text"],
+            opts,
+            textvariable=self._def_t,
+            width=7,
+            bg=C["overlay"],
+            fg=C["text"],
             insertbackground=C["text"],
-            relief=tk.FLAT, font=("Segoe UI", 9),
+            relief=tk.FLAT,
+            font=("Segoe UI", 9),
         ).pack(side=tk.LEFT, padx=4)
 
         # Zoom controls
         zoom_row = tk.Frame(frame, bg=C["bg"])
         zoom_row.pack(fill=tk.X, pady=(4, 0))
-        tk.Label(zoom_row, text="Zoom:", bg=C["bg"], fg=C["subtext"],
-                 font=("Segoe UI", 9)).pack(side=tk.LEFT)
+        tk.Label(
+            zoom_row, text="Zoom:", bg=C["bg"], fg=C["subtext"], font=("Segoe UI", 9)
+        ).pack(side=tk.LEFT)
         zoom_btn_cfg = dict(
-            relief=tk.FLAT, font=("Segoe UI", 10, "bold"),
-            pady=2, padx=10, cursor="hand2",
-            bg=C["overlay"], fg=C["text"],
-            activebackground=C["grid_axis"], activeforeground=C["text"],
+            relief=tk.FLAT,
+            font=("Segoe UI", 10, "bold"),
+            pady=2,
+            padx=10,
+            cursor="hand2",
+            bg=C["overlay"],
+            fg=C["text"],
+            activebackground=C["grid_axis"],
+            activeforeground=C["text"],
         )
-        tk.Button(zoom_row, text="+",
-                  command=lambda: self._zoom(1.4, self.origin_cx, self.origin_cy),
-                  **zoom_btn_cfg).pack(side=tk.LEFT, padx=(4, 1))
-        tk.Button(zoom_row, text="−",
-                  command=lambda: self._zoom(1 / 1.4, self.origin_cx, self.origin_cy),
-                  **zoom_btn_cfg).pack(side=tk.LEFT, padx=1)
-        tk.Button(zoom_row, text="Reset",
-                  command=self._reset_view,
-                  **{**zoom_btn_cfg, "font": ("Segoe UI", 9)}).pack(
-                      side=tk.LEFT, padx=(1, 0))
+        tk.Button(
+            zoom_row,
+            text="+",
+            command=lambda: self._zoom(1.4, self.origin_cx, self.origin_cy),
+            **zoom_btn_cfg,
+        ).pack(side=tk.LEFT, padx=(4, 1))
+        tk.Button(
+            zoom_row,
+            text="−",
+            command=lambda: self._zoom(1 / 1.4, self.origin_cx, self.origin_cy),
+            **zoom_btn_cfg,
+        ).pack(side=tk.LEFT, padx=1)
+        tk.Button(
+            zoom_row,
+            text="Reset",
+            command=self._reset_view,
+            **{**zoom_btn_cfg, "font": ("Segoe UI", 9)},
+        ).pack(side=tk.LEFT, padx=(1, 0))
 
     def _build_table(self, parent: tk.Frame) -> None:
-        tk.Label(parent, text="Segments",
-                 bg=C["bg"], fg=C["text"],
-                 font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(4, 2))
+        tk.Label(
+            parent,
+            text="Segments",
+            bg=C["bg"],
+            fg=C["text"],
+            font=("Segoe UI", 10, "bold"),
+        ).pack(anchor="w", pady=(4, 2))
 
         frame = tk.Frame(parent, bg=C["surface"])
         frame.pack(fill=tk.X)
 
-        cols   = ("#", "n1 (x, y)", "n2 (x, y)", "t", "L", "A")
-        widths = (28,   110,          110,          42,  58,  58)
-        self.table = ttk.Treeview(
-            frame, columns=cols, show="headings", height=7)
+        cols = ("#", "n1 (x, y)", "n2 (x, y)", "t", "L", "A")
+        widths = (28, 110, 110, 42, 58, 58)
+        self.table = ttk.Treeview(frame, columns=cols, show="headings", height=7)
         for col, w in zip(cols, widths):
             self.table.heading(col, text=col)
             self.table.column(col, width=w, minwidth=w, anchor="center")
@@ -376,22 +427,30 @@ class App(tk.Tk):
         # Style treeview (applied globally; acceptable for a single-window app)
         s = ttk.Style()
         s.theme_use("clam")
-        s.configure("Treeview",
-                    background=C["surface"],
-                    foreground=C["text"],
-                    fieldbackground=C["surface"],
-                    rowheight=22,
-                    font=("Consolas", 9))
-        s.configure("Treeview.Heading",
-                    background=C["overlay"],
-                    foreground=C["text"],
-                    font=("Segoe UI", 9, "bold"))
+        s.configure(
+            "Treeview",
+            background=C["surface"],
+            foreground=C["text"],
+            fieldbackground=C["surface"],
+            rowheight=22,
+            font=("Consolas", 9),
+        )
+        s.configure(
+            "Treeview.Heading",
+            background=C["overlay"],
+            foreground=C["text"],
+            font=("Segoe UI", 9, "bold"),
+        )
         s.map("Treeview", background=[("selected", C["overlay"])])
 
     def _build_results(self, parent: tk.Frame) -> None:
-        tk.Label(parent, text="Section Properties",
-                 bg=C["bg"], fg=C["text"],
-                 font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(8, 2))
+        tk.Label(
+            parent,
+            text="Section Properties",
+            bg=C["bg"],
+            fg=C["text"],
+            font=("Segoe UI", 10, "bold"),
+        ).pack(anchor="w", pady=(8, 2))
 
         frame = tk.Frame(parent, bg=C["surface"])
         frame.pack(fill=tk.BOTH, expand=True)
@@ -401,10 +460,14 @@ class App(tk.Tk):
 
         self.result_box = tk.Text(
             frame,
-            bg=C["surface"], fg=C["text"],
+            bg=C["surface"],
+            fg=C["text"],
             font=("Consolas", 10),
-            state=tk.DISABLED, relief=tk.FLAT,
-            padx=10, pady=8, wrap=tk.NONE,
+            state=tk.DISABLED,
+            relief=tk.FLAT,
+            padx=10,
+            pady=8,
+            wrap=tk.NONE,
             yscrollcommand=sb.set,
         )
         sb.configure(command=self.result_box.yview)
@@ -412,10 +475,10 @@ class App(tk.Tk):
 
         # Coloured text tags
         self.result_box.tag_config("header", foreground=C["blue"])
-        self.result_box.tag_config("label",  foreground=C["subtext"])
-        self.result_box.tag_config("value",  foreground=C["green"])
-        self.result_box.tag_config("sep",    foreground=C["muted"])
-        self.result_box.tag_config("warn",   foreground=C["yellow"])
+        self.result_box.tag_config("label", foreground=C["subtext"])
+        self.result_box.tag_config("value", foreground=C["green"])
+        self.result_box.tag_config("sep", foreground=C["muted"])
+        self.result_box.tag_config("warn", foreground=C["yellow"])
 
     # ── Grid Drawing ─────────────────────────────────────────────────────────
 
@@ -424,38 +487,56 @@ class App(tk.Tk):
         ocx = self.origin_cx
         ocy = self.origin_cy
         # Range of integer world coordinates visible on canvas
-        xi0 = math.floor((0       - ocx) / gpx) - 1
-        xi1 = math.ceil ((CANVAS_W - ocx) / gpx) + 1
+        xi0 = math.floor((0 - ocx) / gpx) - 1
+        xi1 = math.ceil((CANVAS_W - ocx) / gpx) + 1
         yi0 = math.floor((ocy - CANVAS_H) / gpx) - 1
-        yi1 = math.ceil ((ocy - 0       ) / gpx) + 1
+        yi1 = math.ceil((ocy - 0) / gpx) + 1
         for i in range(xi0, xi1 + 1):
-            cx  = ocx + i * gpx
+            cx = ocx + i * gpx
             col = C["grid_axis"] if i == 0 else C["grid"]
-            lw  = 2 if i == 0 else 1
-            self.canvas.create_line(cx, 0, cx, CANVAS_H,
-                                    fill=col, width=lw, tags="grid")
+            lw = 2 if i == 0 else 1
+            self.canvas.create_line(
+                cx, 0, cx, CANVAS_H, fill=col, width=lw, tags="grid"
+            )
         for j in range(yi0, yi1 + 1):
-            cy  = ocy - j * gpx
+            cy = ocy - j * gpx
             col = C["grid_axis"] if j == 0 else C["grid"]
-            lw  = 2 if j == 0 else 1
-            self.canvas.create_line(0, cy, CANVAS_W, cy,
-                                    fill=col, width=lw, tags="grid")
+            lw = 2 if j == 0 else 1
+            self.canvas.create_line(
+                0, cy, CANVAS_W, cy, fill=col, width=lw, tags="grid"
+            )
 
         # Axis labels (clamp so they stay visible near edges)
-        self.canvas.create_text(CANVAS_W - 16, max(10, ocy - 14),
-                                 text="x", fill=C["teal"],
-                                 font=("Segoe UI", 11, "italic"), tags="grid")
-        self.canvas.create_text(min(CANVAS_W - 10, ocx + 14), 14,
-                                 text="y", fill=C["teal"],
-                                 font=("Segoe UI", 11, "italic"), tags="grid")
+        self.canvas.create_text(
+            CANVAS_W - 16,
+            max(10, ocy - 14),
+            text="x",
+            fill=C["teal"],
+            font=("Segoe UI", 11, "italic"),
+            tags="grid",
+        )
+        self.canvas.create_text(
+            min(CANVAS_W - 10, ocx + 14),
+            14,
+            text="y",
+            fill=C["teal"],
+            font=("Segoe UI", 11, "italic"),
+            tags="grid",
+        )
 
         # Scale indicator (bottom-left, always visible)
         sx, sy = 12, CANVAS_H - 18
-        self.canvas.create_line(sx, sy, sx + gpx, sy,
-                                 fill=C["muted"], width=2, tags="grid")
-        self.canvas.create_text(sx + gpx / 2, sy + 9,
-                                 text="1 unit", fill=C["muted"],
-                                 font=("Segoe UI", 8), tags="grid")
+        self.canvas.create_line(
+            sx, sy, sx + gpx, sy, fill=C["muted"], width=2, tags="grid"
+        )
+        self.canvas.create_text(
+            sx + gpx / 2,
+            sy + 9,
+            text="1 unit",
+            fill=C["muted"],
+            font=("Segoe UI", 8),
+            tags="grid",
+        )
 
     # ── Coordinate Transforms (zoom-aware) ───────────────────────────────────
 
@@ -465,8 +546,10 @@ class App(tk.Tk):
 
     def _c2w(self, cx: float, cy: float) -> Tuple[float, float]:
         """Canvas pixels → world coordinates."""
-        return ((cx - self.origin_cx) / self.grid_px,
-                (self.origin_cy - cy) / self.grid_px)
+        return (
+            (cx - self.origin_cx) / self.grid_px,
+            (self.origin_cy - cy) / self.grid_px,
+        )
 
     # ── Snapping ─────────────────────────────────────────────────────────────
 
@@ -483,8 +566,8 @@ class App(tk.Tk):
 
         # 2. Snap to grid
         if self._snap_grid.get():
-            gx  = round((cx - self.origin_cx) / self.grid_px)
-            gy  = round((self.origin_cy - cy) / self.grid_px)
+            gx = round((cx - self.origin_cx) / self.grid_px)
+            gy = round((self.origin_cy - cy) / self.grid_px)
             gcx, gcy = self._w2c(float(gx), float(gy))
             if math.hypot(cx - gcx, cy - gcy) <= SNAP_R_GRID:
                 return float(gx), float(gy), gcx, gcy
@@ -507,9 +590,14 @@ class App(tk.Tk):
                 self.canvas.delete(self._dot_id)
             self._dot_id = self.canvas.create_oval(
                 *self._oval(scx, scy, 7),
-                fill=C["red"], outline=C["surface"], width=2, tags="pending")
+                fill=C["red"],
+                outline=C["surface"],
+                width=2,
+                tags="pending",
+            )
             self.status_var.set(
-                f"First point ({wx:.3g}, {wy:.3g})  —  click second point  |  Esc: cancel")
+                f"First point ({wx:.3g}, {wy:.3g})  —  click second point  |  Esc: cancel"
+            )
         else:
             # --- Place second node → finish segment ---
             node2 = self._get_or_create_node(wx, wy)
@@ -525,8 +613,8 @@ class App(tk.Tk):
             self.canvas.delete(self._preview_id)
         p1cx, p1cy = self._w2c(self.pending.x, self.pending.y)
         self._preview_id = self.canvas.create_line(
-            p1cx, p1cy, scx, scy,
-            fill=C["blue"], width=1, dash=(5, 4), tags="preview")
+            p1cx, p1cy, scx, scy, fill=C["blue"], width=1, dash=(5, 4), tags="preview"
+        )
 
     def _cancel(self) -> None:
         self.pending = None
@@ -562,7 +650,8 @@ class App(tk.Tk):
         self._clear_overlay()
         self.status_var.set(
             f"Segment {len(self.segments)} added  (t = {t:.3g})  "
-            f"|  Click to start next  |  [Compute] to update properties")
+            f"|  Click to start next  |  [Compute] to update properties"
+        )
 
     # ── Drawing Helpers ───────────────────────────────────────────────────────
 
@@ -580,7 +669,11 @@ class App(tk.Tk):
         cx, cy = self._w2c(x, y)
         n.canvas_id = self.canvas.create_oval(
             *self._oval(cx, cy, 5),
-            fill=C["green"], outline=C["surface"], width=1, tags="node")
+            fill=C["green"],
+            outline=C["surface"],
+            width=1,
+            tags="node",
+        )
         return n
 
     def _draw_segment(self, seg: Segment) -> None:
@@ -590,14 +683,24 @@ class App(tk.Tk):
         # Visual width scales with thickness but is capped for readability
         lw = max(2, min(int(seg.thickness * self.grid_px * 0.12), 22))
         line_id = self.canvas.create_line(
-            cx1, cy1, cx2, cy2,
-            fill=C["purple"], width=lw,
-            capstyle=tk.ROUND, tags="segment")
+            cx1,
+            cy1,
+            cx2,
+            cy2,
+            fill=C["purple"],
+            width=lw,
+            capstyle=tk.ROUND,
+            tags="segment",
+        )
         mx, my = (cx1 + cx2) / 2, (cy1 + cy2) / 2
         lbl_id = self.canvas.create_text(
-            mx, my - 12,
+            mx,
+            my - 12,
             text=str(len(self.segments) + 1),
-            fill=C["yellow"], font=("Segoe UI", 8, "bold"), tags="segment")
+            fill=C["yellow"],
+            font=("Segoe UI", 8, "bold"),
+            tags="segment",
+        )
         seg.canvas_ids = [line_id, lbl_id]
 
     def _redraw_node(self, node: Node) -> None:
@@ -614,29 +717,44 @@ class App(tk.Tk):
         cx2, cy2 = self._w2c(seg.n2.x, seg.n2.y)
         lw = max(2, min(int(seg.thickness * self.grid_px * 0.12), 22))
         seg.canvas_ids[0] = self.canvas.create_line(
-            cx1, cy1, cx2, cy2,
-            fill=C["purple"], width=lw,
-            capstyle=tk.ROUND, tags="segment")
+            cx1,
+            cy1,
+            cx2,
+            cy2,
+            fill=C["purple"],
+            width=lw,
+            capstyle=tk.ROUND,
+            tags="segment",
+        )
         mx, my = (cx1 + cx2) / 2, (cy1 + cy2) / 2
         i = self.segments.index(seg)
         seg.canvas_ids[1] = self.canvas.create_text(
-            mx, my - 12,
+            mx,
+            my - 12,
             text=str(i + 1),
-            fill=C["yellow"], font=("Segoe UI", 8, "bold"), tags="segment")
+            fill=C["yellow"],
+            font=("Segoe UI", 8, "bold"),
+            tags="segment",
+        )
 
     # ── Segment Table ─────────────────────────────────────────────────────────
 
     def _refresh_table(self) -> None:
         self.table.delete(*self.table.get_children())
         for i, s in enumerate(self.segments):
-            self.table.insert("", tk.END, iid=str(i), values=(
-                i + 1,
-                f"({s.n1.x:.3g}, {s.n1.y:.3g})",
-                f"({s.n2.x:.3g}, {s.n2.y:.3g})",
-                f"{s.thickness:.3g}",
-                f"{s.length:.4g}",
-                f"{s.area:.4g}",
-            ))
+            self.table.insert(
+                "",
+                tk.END,
+                iid=str(i),
+                values=(
+                    i + 1,
+                    f"({s.n1.x:.3g}, {s.n1.y:.3g})",
+                    f"({s.n2.x:.3g}, {s.n2.y:.3g})",
+                    f"{s.thickness:.3g}",
+                    f"{s.length:.4g}",
+                    f"{s.area:.4g}",
+                ),
+            )
 
     def _on_double_click(self, event: tk.Event) -> None:
         """Dispatch double-click on a table row to the right editor."""
@@ -666,35 +784,65 @@ class App(tk.Tk):
 
         header = f"Edit {title}"
         if len(affected) > 1:
-            seg_nums = ", ".join(
-                str(self.segments.index(s) + 1) for s in affected)
+            seg_nums = ", ".join(str(self.segments.index(s) + 1) for s in affected)
             header += f"\n(shared by segments {seg_nums})"
-        tk.Label(dlg, text=header, bg=C["bg"], fg=C["text"],
-                 font=("Segoe UI", 10), justify=tk.LEFT).pack(
-                     padx=16, pady=(14, 8))
+        tk.Label(
+            dlg,
+            text=header,
+            bg=C["bg"],
+            fg=C["text"],
+            font=("Segoe UI", 10),
+            justify=tk.LEFT,
+        ).pack(padx=16, pady=(14, 8))
 
         # x row
         row_x = tk.Frame(dlg, bg=C["bg"])
         row_x.pack(padx=16, pady=2, fill=tk.X)
-        tk.Label(row_x, text="x :", bg=C["bg"], fg=C["subtext"],
-                 font=("Segoe UI", 10), width=3, anchor="e").pack(side=tk.LEFT)
+        tk.Label(
+            row_x,
+            text="x :",
+            bg=C["bg"],
+            fg=C["subtext"],
+            font=("Segoe UI", 10),
+            width=3,
+            anchor="e",
+        ).pack(side=tk.LEFT)
         var_x = tk.StringVar(value=f"{node.x:.6g}")
-        entry_x = tk.Entry(row_x, textvariable=var_x,
-                            bg=C["overlay"], fg=C["text"],
-                            insertbackground=C["text"],
-                            relief="flat", font=("Segoe UI", 11), width=12)
+        entry_x = tk.Entry(
+            row_x,
+            textvariable=var_x,
+            bg=C["overlay"],
+            fg=C["text"],
+            insertbackground=C["text"],
+            relief="flat",
+            font=("Segoe UI", 11),
+            width=12,
+        )
         entry_x.pack(side=tk.LEFT, padx=(6, 0))
 
         # y row
         row_y = tk.Frame(dlg, bg=C["bg"])
         row_y.pack(padx=16, pady=2, fill=tk.X)
-        tk.Label(row_y, text="y :", bg=C["bg"], fg=C["subtext"],
-                 font=("Segoe UI", 10), width=3, anchor="e").pack(side=tk.LEFT)
+        tk.Label(
+            row_y,
+            text="y :",
+            bg=C["bg"],
+            fg=C["subtext"],
+            font=("Segoe UI", 10),
+            width=3,
+            anchor="e",
+        ).pack(side=tk.LEFT)
         var_y = tk.StringVar(value=f"{node.y:.6g}")
-        entry_y = tk.Entry(row_y, textvariable=var_y,
-                            bg=C["overlay"], fg=C["text"],
-                            insertbackground=C["text"],
-                            relief="flat", font=("Segoe UI", 11), width=12)
+        entry_y = tk.Entry(
+            row_y,
+            textvariable=var_y,
+            bg=C["overlay"],
+            fg=C["text"],
+            insertbackground=C["text"],
+            relief="flat",
+            font=("Segoe UI", 11),
+            width=12,
+        )
         entry_y.pack(side=tk.LEFT, padx=(6, 0))
 
         entry_x.focus_set()
@@ -721,10 +869,18 @@ class App(tk.Tk):
 
         entry_x.bind("<Return>", lambda _: entry_y.focus_set())
         entry_y.bind("<Return>", apply)
-        tk.Button(dlg, text="Apply", command=apply,
-                  bg=C["blue"], fg=C["surface"],
-                  relief=tk.FLAT, font=("Segoe UI", 10),
-                  pady=5, padx=20, cursor="hand2").pack(pady=10)
+        tk.Button(
+            dlg,
+            text="Apply",
+            command=apply,
+            bg=C["blue"],
+            fg=C["surface"],
+            relief=tk.FLAT,
+            font=("Segoe UI", 10),
+            pady=5,
+            padx=20,
+            cursor="hand2",
+        ).pack(pady=10)
 
     def _edit_thickness_dialog(self, seg: Segment, idx: int) -> None:
         """Open a dialog to edit a segment's thickness."""
@@ -734,15 +890,25 @@ class App(tk.Tk):
         dlg.resizable(False, False)
         dlg.grab_set()
 
-        tk.Label(dlg, text=f"New thickness for segment {idx + 1}:",
-                 bg=C["bg"], fg=C["text"],
-                 font=("Segoe UI", 10)).pack(padx=16, pady=(14, 4))
+        tk.Label(
+            dlg,
+            text=f"New thickness for segment {idx + 1}:",
+            bg=C["bg"],
+            fg=C["text"],
+            font=("Segoe UI", 10),
+        ).pack(padx=16, pady=(14, 4))
 
         var = tk.StringVar(value=str(seg.thickness))
-        entry = tk.Entry(dlg, textvariable=var,
-                         bg=C["overlay"], fg=C["text"],
-                         insertbackground=C["text"],
-                         relief=tk.FLAT, font=("Segoe UI", 11), width=14)
+        entry = tk.Entry(
+            dlg,
+            textvariable=var,
+            bg=C["overlay"],
+            fg=C["text"],
+            insertbackground=C["text"],
+            relief=tk.FLAT,
+            font=("Segoe UI", 11),
+            width=14,
+        )
         entry.pack(padx=16, pady=4)
         entry.focus_set()
         entry.select_range(0, tk.END)
@@ -760,10 +926,18 @@ class App(tk.Tk):
             dlg.destroy()
 
         entry.bind("<Return>", apply)
-        tk.Button(dlg, text="Apply", command=apply,
-                  bg=C["blue"], fg=C["surface"],
-                  relief=tk.FLAT, font=("Segoe UI", 10),
-                  pady=5, padx=20, cursor="hand2").pack(pady=10)
+        tk.Button(
+            dlg,
+            text="Apply",
+            command=apply,
+            bg=C["blue"],
+            fg=C["surface"],
+            relief=tk.FLAT,
+            font=("Segoe UI", 10),
+            pady=5,
+            padx=20,
+            cursor="hand2",
+        ).pack(pady=10)
 
     # ── Edit Operations ───────────────────────────────────────────────────────
 
@@ -787,8 +961,8 @@ class App(tk.Tk):
 
     def _clear_all(self) -> None:
         if self.segments and not messagebox.askyesno(
-                "Clear All", "Delete all segments and nodes?",
-                parent=self):
+            "Clear All", "Delete all segments and nodes?", parent=self
+        ):
             return
         self._cancel()
         self.canvas.delete("segment", "node", "overlay")
@@ -810,9 +984,9 @@ class App(tk.Tk):
 
     def _compute(self) -> None:
         if not self.segments:
-            messagebox.showwarning("No segments",
-                                   "Draw at least one segment first.",
-                                   parent=self)
+            messagebox.showwarning(
+                "No segments", "Draw at least one segment first.", parent=self
+            )
             return
         self._cancel()
         self._clear_overlay()
@@ -824,24 +998,38 @@ class App(tk.Tk):
         self.status_var.set(
             f"Centroid ({p.xbar:.4g}, {p.ybar:.4g})  "
             f"|  Ixx={p.Ixx:.4g}  Iyy={p.Iyy:.4g}  "
-            f"Izz={p.Izz:.4g}  J={p.J:.4g}")
+            f"Izz={p.Izz:.4g}  J={p.J:.4g}"
+        )
 
     def _draw_overlay(self, p: SectionProps) -> None:
         """Draw centroid marker and principal axes on the canvas."""
         cx, cy = self._w2c(p.xbar, p.ybar)
         r = 9
         self._overlay_ids += [
-            self.canvas.create_oval(cx - r, cy - r, cx + r, cy + r,
-                                    outline=C["yellow"], fill="",
-                                    width=2, tags="overlay"),
-            self.canvas.create_line(cx - 16, cy, cx + 16, cy,
-                                    fill=C["yellow"], width=2, tags="overlay"),
-            self.canvas.create_line(cx, cy - 16, cx, cy + 16,
-                                    fill=C["yellow"], width=2, tags="overlay"),
-            self.canvas.create_text(cx + 13, cy - 13, text="C",
-                                    fill=C["yellow"],
-                                    font=("Segoe UI", 9, "bold"),
-                                    tags="overlay"),
+            self.canvas.create_oval(
+                cx - r,
+                cy - r,
+                cx + r,
+                cy + r,
+                outline=C["yellow"],
+                fill="",
+                width=2,
+                tags="overlay",
+            ),
+            self.canvas.create_line(
+                cx - 16, cy, cx + 16, cy, fill=C["yellow"], width=2, tags="overlay"
+            ),
+            self.canvas.create_line(
+                cx, cy - 16, cx, cy + 16, fill=C["yellow"], width=2, tags="overlay"
+            ),
+            self.canvas.create_text(
+                cx + 13,
+                cy - 13,
+                text="C",
+                fill=C["yellow"],
+                font=("Segoe UI", 9, "bold"),
+                tags="overlay",
+            ),
         ]
         ang = math.radians(p.theta_p)
         L_px = 100
@@ -850,8 +1038,16 @@ class App(tk.Tk):
             dx, dy = L_px * math.cos(a), L_px * math.sin(a)
             self._overlay_ids.append(
                 self.canvas.create_line(
-                    cx - dx, cy + dy, cx + dx, cy - dy,
-                    fill=colour, width=2, dash=(8, 4), tags="overlay"))
+                    cx - dx,
+                    cy + dy,
+                    cx + dx,
+                    cy - dy,
+                    fill=colour,
+                    width=2,
+                    dash=(8, 4),
+                    tags="overlay",
+                )
+            )
 
     # ── Zoom & Pan ────────────────────────────────────────────────────────────
 
@@ -862,14 +1058,14 @@ class App(tk.Tk):
             return
         # Adjust origin so the world point under (cx, cy) stays put
         wx, wy = self._c2w(cx, cy)
-        self.grid_px   = new_gpx
+        self.grid_px = new_gpx
         self.origin_cx = cx - wx * new_gpx
         self.origin_cy = cy + wy * new_gpx
         self._full_redraw()
 
     def _reset_view(self) -> None:
         """Restore default zoom and centre the origin."""
-        self.grid_px   = float(GRID_PX)
+        self.grid_px = float(GRID_PX)
         self.origin_cx = float(CANVAS_W // 2)
         self.origin_cy = float(CANVAS_H // 2)
         self._full_redraw()
@@ -901,8 +1097,8 @@ class App(tk.Tk):
     def _full_redraw(self) -> None:
         """Rebuild the entire canvas after a zoom or reset."""
         # Drop any pending segment (its canvas items are about to be deleted)
-        self.pending     = None
-        self._dot_id     = None
+        self.pending = None
+        self._dot_id = None
         self._preview_id = None
 
         self.canvas.delete("all")
@@ -912,20 +1108,35 @@ class App(tk.Tk):
             cx, cy = self._w2c(n.x, n.y)
             n.canvas_id = self.canvas.create_oval(
                 *self._oval(cx, cy, 5),
-                fill=C["green"], outline=C["surface"], width=1, tags="node")
+                fill=C["green"],
+                outline=C["surface"],
+                width=1,
+                tags="node",
+            )
 
         for i, seg in enumerate(self.segments):
             cx1, cy1 = self._w2c(seg.n1.x, seg.n1.y)
             cx2, cy2 = self._w2c(seg.n2.x, seg.n2.y)
             lw = max(2, min(int(seg.thickness * self.grid_px * 0.12), 22))
             line_id = self.canvas.create_line(
-                cx1, cy1, cx2, cy2,
-                fill=C["purple"], width=lw,
-                capstyle=tk.ROUND, tags="segment")
+                cx1,
+                cy1,
+                cx2,
+                cy2,
+                fill=C["purple"],
+                width=lw,
+                capstyle=tk.ROUND,
+                tags="segment",
+            )
             mx, my = (cx1 + cx2) / 2, (cy1 + cy2) / 2
             lbl_id = self.canvas.create_text(
-                mx, my - 12, text=str(i + 1),
-                fill=C["yellow"], font=("Segoe UI", 8, "bold"), tags="segment")
+                mx,
+                my - 12,
+                text=str(i + 1),
+                fill=C["yellow"],
+                font=("Segoe UI", 8, "bold"),
+                tags="segment",
+            )
             seg.canvas_ids = [line_id, lbl_id]
 
         if self.props is not None:
@@ -936,21 +1147,25 @@ class App(tk.Tk):
         """Render the results panel with colour-tagged text."""
         lines: List[Tuple[str, str]] = []
 
-        def h(text: str)               -> None: lines.append(("header", text + "\n"))
-        def sep(text: str = "")        -> None: lines.append(("sep",    text + "\n"))
-        def row(lbl: str, val: str)    -> None:
+        def h(text: str) -> None:
+            lines.append(("header", text + "\n"))
+
+        def sep(text: str = "") -> None:
+            lines.append(("sep", text + "\n"))
+
+        def row(lbl: str, val: str) -> None:
             lines.append(("label", f"  {lbl:<22}"))
             lines.append(("value", val + "\n"))
 
         sep("─" * 36)
         h(" CROSS-SECTION PROPERTIES")
         sep("─" * 36)
-        row("Segments:",         str(len(self.segments)))
-        row("Area  A:",          f"{p.A:.6g}")
+        row("Segments:", str(len(self.segments)))
+        row("Area  A:", f"{p.A:.6g}")
         sep()
         h(" CENTROID")
         row("x̄  (horizontal):", f"{p.xbar:.6g}")
-        row("ȳ  (vertical):",   f"{p.ybar:.6g}")
+        row("ȳ  (vertical):", f"{p.ybar:.6g}")
         sep()
         h(" SECOND MOMENTS  (centroidal)")
         row("Ixx = ∫ y² dA :", f"{p.Ixx:.6g}")
