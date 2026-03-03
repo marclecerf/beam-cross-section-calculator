@@ -35,6 +35,20 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
+import sys
+
+# Enable HiDPI / per-monitor DPI awareness on Windows so the window is
+# rendered natively at the display's full resolution instead of being
+# upscaled (which causes the blurry / fuzzy appearance).
+if sys.platform == "win32":
+    try:
+        from ctypes import windll
+        try:
+            windll.shcore.SetProcessDpiAwareness(2)  # PROCESS_PER_MONITOR_DPI_AWARE
+        except Exception:
+            windll.user32.SetProcessDPIAware()       # fallback for older Windows
+    except Exception:
+        pass
 
 # ─── Layout Constants ─────────────────────────────────────────────────────────
 
