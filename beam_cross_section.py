@@ -34,7 +34,7 @@ import math
 import tkinter as tk
 from tkinter import messagebox, ttk
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple
+from typing import Any, List, Optional, Tuple
 import sys
 
 # Enable HiDPI / per-monitor DPI awareness on Windows so the window is
@@ -330,7 +330,7 @@ class App(tk.Tk):
         # Secondary actions
         row = tk.Frame(frame, bg=C["bg"])
         row.pack(fill=tk.X)
-        btn_cfg = dict(
+        btn_cfg: dict[str, Any] = dict(
             relief=tk.FLAT,
             font=("Segoe UI", 9),
             pady=4,
@@ -383,7 +383,7 @@ class App(tk.Tk):
         tk.Label(
             zoom_row, text="Zoom:", bg=C["bg"], fg=C["subtext"], font=("Segoe UI", 9)
         ).pack(side=tk.LEFT)
-        zoom_btn_cfg = dict(
+        zoom_btn_cfg: dict[str, Any] = dict(
             relief=tk.FLAT,
             font=("Segoe UI", 10, "bold"),
             pady=2,
@@ -610,7 +610,8 @@ class App(tk.Tk):
                 tags="pending",
             )
             self.status_var.set(
-                f"First point ({wx:.3g}, {wy:.3g})  —  click second point  |  Esc: cancel"
+                f"First point ({wx:.3g}, {wy:.3g})"
+                "  —  click second point  |  Esc: cancel"
             )
         else:
             # --- Place second node → finish segment ---
@@ -648,6 +649,7 @@ class App(tk.Tk):
             t = 1.0
             self._def_t.set("1.0")
 
+        assert self.pending is not None
         seg = Segment(self.pending, node2, t)
 
         # Clear interaction state
