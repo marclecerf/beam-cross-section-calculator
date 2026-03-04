@@ -1,0 +1,1 @@
+"""Beam Cross-Section Calculator."""
